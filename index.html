@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Tote Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #B22222;
+    --red-light: #f9eded;
+    --red-mid: #d94f4f;
+    --green: #2D5E2D;
+    --green-light: #edf4ed;
+    --green-mid: #4a8c4a;
+    --gold: #C8960C;
+    --gold-light: #fdf6e3;
+    --cream: #faf8f4;
+    --white: #ffffff;
+    --text: #1a1a1a;
+    --text-muted: #6b6b6b;
+    --text-light: #9a9a9a;
+    --border: rgba(0,0,0,0.08);
+    --border-mid: rgba(0,0,0,0.14);
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+  }
+
+  /* Header */
+  .site-header {
+    background: var(--green);
+    color: white;
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  }
+  .site-header h1 {
+    font-family: 'Lora', serif;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .header-actions { display: flex; gap: 8px; }
+
+  /* Layout */
+  .container { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+  /* Stats bar */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .stat {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Lora', serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--green);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label { font-size: 12px; color: var(--text-muted); letter-spacing: 0.03em; text-transform: uppercase; }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+  .search-wrap { position: relative; flex: 1; min-width: 180px; }
+  .search-wrap input {
+    width: 100%;
+    padding: 9px 12px 9px 36px;
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius);
+    background: var(--white);
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-wrap input:focus { border-color: var(--green-mid); }
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-light);
+    font-size: 15px;
+    pointer-events: none;
+  }
+  .controls select {
+    padding: 9px 12px;
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius);
+    background: var(--white);
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* Tote grid */
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 10px;
+  }
+  .tote-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+  .tote-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.1rem;
+    cursor: pointer;
+    transition: box-shadow 0.15s, border-color 0.15s, transform 0.1s;
+    user-select: none;
+  }
+  .tote-card:hover { box-shadow: var(--shadow); border-color: var(--border-mid); }
+  .tote-card:active { transform: scale(0.99); }
+  .tote-card.active {
+    border: 2px solid var(--green);
+    box-shadow: 0 0 0 3px rgba(45,94,45,0.08);
+  }
+  .tote-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .tote-name { font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+  .tote-badge {
+    font-size: 11px;
+    background: var(--green-light);
+    color: var(--green);
+    border-radius: 20px;
+    padding: 2px 9px;
+    font-weight: 500;
+  }
+  .tote-location { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+  .tote-preview { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+  .add-tote-card {
+    border: 1.5px dashed var(--border-mid);
+    border-radius: var(--radius-lg);
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 14px;
+    background: transparent;
+    min-height: 100px;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .add-tote-card:hover { background: var(--white); border-color: var(--green-mid); color: var(--green); }
+
+  /* Detail panel */
+  .panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+  .panel-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .panel-title { font-family: 'Lora', serif; font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .panel-actions { display: flex; gap: 6px; }
+
+  /* Items */
+  .item-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1rem; }
+  .item-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--cream);
+    transition: border-color 0.12s;
+  }
+  .item-row:hover { border-color: var(--border-mid); }
+  .item-name { flex: 1; font-size: 14px; }
+  .item-notes { font-size: 11px; color: var(--text-light); display: block; margin-top: 1px; }
+  .item-qty { font-size: 13px; color: var(--text-muted); min-width: 28px; text-align: right; }
+  .cat-pill {
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .cat-Lights    { background: #fdf6e3; color: #9a6800; }
+  .cat-Ornaments { background: #edf4ed; color: #2D5E2D; }
+  .cat-Figurines { background: #f4edfa; color: #5c3585; }
+  .cat-Outdoor   { background: #e6f4f8; color: #0d5e7a; }
+  .cat-Other     { background: #f1efea; color: #555; }
+
+  /* Buttons */
+  .btn {
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-mid);
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.13s, border-color 0.13s;
+  }
+  .btn:hover { background: var(--cream); }
+  .btn.primary { background: var(--green); border-color: var(--green); color: white; }
+  .btn.primary:hover { background: var(--green-mid); border-color: var(--green-mid); }
+  .btn.red-outline { color: var(--red); border-color: transparent; }
+  .btn.red-outline:hover { background: var(--red-light); }
+  .btn.sm { padding: 4px 10px; font-size: 12px; }
+  .btn.icon { padding: 4px 8px; font-size: 15px; border: none; }
+  .btn.icon:hover { background: var(--red-light); color: var(--red); }
+
+  /* Search results */
+  .search-results-label { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+  .search-tote-label { font-size: 11px; color: var(--text-muted); margin-left: 4px; }
+  .highlight { background: #fff3b0; border-radius: 2px; padding: 0 2px; }
+
+  /* Empty */
+  .empty { text-align: center; padding: 2.5rem 1rem; color: var(--text-muted); font-size: 14px; }
+  .empty-icon { font-size: 32px; margin-bottom: 10px; }
+  .hint-text { font-size: 13px; color: var(--text-light); font-style: italic; padding: 1rem 0; }
+
+  /* Modal */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200;
+    padding: 1rem;
+  }
+  .modal {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal h3 { font-family: 'Lora', serif; font-size: 17px; font-weight: 600; margin-bottom: 1.1rem; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--green-mid); }
+  .form-group textarea { height: 70px; resize: vertical; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.25rem; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+    background: var(--green); color: white;
+    padding: 10px 20px; border-radius: 20px;
+    font-size: 13px; font-weight: 500;
+    z-index: 300; opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 480px) {
+    .stats { grid-template-columns: repeat(3,1fr); }
+    .stat-num { font-size: 22px; }
+    .tote-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>&#10052; Christmas Tote Tracker</h1>
+  <div class="header-actions">
+    <button class="btn sm" style="background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.3);color:white" onclick="openAddTote()">+ Add tote</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="app"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS = ['Lights','Ornaments','Figurines','Outdoor','Other'];
+const STORAGE_KEY = 'xmas-totes-v1';
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return {
+    totes: [
+      {id:1, name:'Tote A', location:'Garage shelf', items:[
+        {id:101, name:'String lights — white', cat:'Lights', qty:4, notes:'Living room windows'},
+        {id:102, name:'Glass ball ornaments', cat:'Ornaments', qty:24, notes:'Red and gold set'},
+        {id:103, name:'Santa figurine', cat:'Figurines', qty:1, notes:''},
+      ]},
+      {id:2, name:'Tote B', location:'Attic', items:[
+        {id:201, name:'Outdoor wreath', cat:'Outdoor', qty:2, notes:'Front door + garage'},
+        {id:202, name:'Tinsel garland', cat:'Other', qty:3, notes:''},
+      ]}
+    ],
+    nextToteId: 3,
+    nextItemId: 300
+  };
+}
+
+function saveData() {
+  try {
+    const {totes, nextToteId, nextItemId} = state;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({totes, nextToteId, nextItemId}));
+  } catch(e) {}
+}
+
+let state = {
+  ...loadData(),
+  activeTote: null,
+  search: '',
+  filterCat: 'All',
+  modal: null
+};
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function hl(text, q) {
+  if (!q) return escHtml(text);
+  const idx = text.toLowerCase().indexOf(q.toLowerCase());
+  if (idx < 0) return escHtml(text);
+  return escHtml(text.slice(0,idx)) + `<mark class="highlight">${escHtml(text.slice(idx,idx+q.length))}</mark>` + escHtml(text.slice(idx+q.length));
+}
+
+function catPill(cat) {
+  return `<span class="cat-pill cat-${escHtml(cat)}">${escHtml(cat)}</span>`;
+}
+
+function render() {
+  const app = document.getElementById('app');
+  const s = state;
+  const q = s.search.trim();
+
+  // Stats
+  const totalItems = s.totes.reduce((a,t) => a + t.items.length, 0);
+  const cats = new Set(s.totes.flatMap(t => t.items.map(i => i.cat)));
+
+  let html = `<div class="stats">
+    <div class="stat"><div class="stat-num">${s.totes.length}</div><div class="stat-label">Totes</div></div>
+    <div class="stat"><div class="stat-num">${totalItems}</div><div class="stat-label">Items</div></div>
+    <div class="stat"><div class="stat-num">${cats.size}</div><div class="stat-label">Categories</div></div>
+  </div>`;
+
+  // Controls
+  html += `<div class="controls">
+    <div class="search-wrap">
+      <span class="search-icon">&#128269;</span>
+      <input type="text" placeholder="Search items, totes, notes..." value="${escHtml(s.search)}" oninput="updateSearch(this.value)" id="searchInput">
+    </div>
+    <select onchange="updateFilter(this.value)">
+      <option value="All" ${s.filterCat==='All'?'selected':''}>All categories</option>
+      ${CATS.map(c => `<option value="${c}" ${s.filterCat===c?'selected':''}>${c}</option>`).join('')}
+    </select>
+  </div>`;
+
+  // Search mode
+  if (q) {
+    const results = [];
+    s.totes.forEach(t => {
+      t.items.forEach(i => {
+        const inCat = s.filterCat === 'All' || i.cat === s.filterCat;
+        const match = inCat && (
+          i.name.toLowerCase().includes(q.toLowerCase()) ||
+          i.cat.toLowerCase().includes(q.toLowerCase()) ||
+          (i.notes||'').toLowerCase().includes(q.toLowerCase()) ||
+          t.name.toLowerCase().includes(q.toLowerCase()) ||
+          (t.location||'').toLowerCase().includes(q.toLowerCase())
+        );
+        if (match) results.push({tote:t, item:i});
+      });
+    });
+
+    html += `<div class="search-results-label">${results.length} result${results.length!==1?'s':''} for "<strong>${escHtml(q)}</strong>" <button class="btn sm" style="margin-left:8px" onclick="updateSearch('')">Clear</button></div>`;
+    if (!results.length) {
+      html += `<div class="empty"><div class="empty-icon">&#128269;</div>No items match your search.</div>`;
+    } else {
+      html += `<div class="item-list">`;
+      results.forEach(({tote, item}) => {
+        html += `<div class="item-row">
+          <div style="flex:1">
+            <div class="item-name">${hl(item.name, q)} <span class="search-tote-label">in ${hl(tote.name, q)}</span></div>
+            ${item.notes ? `<span class="item-notes">${hl(item.notes, q)}</span>` : ''}
+          </div>
+          ${catPill(item.cat)}
+          <span class="item-qty">×${item.qty}</span>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+    app.innerHTML = html;
+    return;
+  }
+
+  // Tote grid
+  html += `<div class="section-label">Your totes</div>
+  <div class="tote-grid">`;
+
+  s.totes.forEach(t => {
+    const items = s.filterCat === 'All' ? t.items : t.items.filter(i => i.cat === s.filterCat);
+    const preview = items.slice(0,3).map(i => i.name).join(', ') + (items.length > 3 ? ` +${items.length-3} more` : '');
+    html += `<div class="tote-card ${s.activeTote===t.id?'active':''}" onclick="selectTote(${t.id})">
+      <div class="tote-top">
+        <span class="tote-name">&#128230; ${escHtml(t.name)}</span>
+        <span class="tote-badge">${items.length} item${items.length!==1?'s':''}</span>
+      </div>
+      ${t.location ? `<div class="tote-location">&#128205; ${escHtml(t.location)}</div>` : ''}
+      <div class="tote-preview">${items.length ? escHtml(preview) : '<em>Empty</em>'}</div>
+    </div>`;
+  });
+
+  html += `<div class="add-tote-card" onclick="openAddTote()">&#43;&nbsp; Add new tote</div>
+  </div>`;
+
+  // Active tote detail panel
+  if (s.activeTote !== null) {
+    const tote = s.totes.find(t => t.id === s.activeTote);
+    if (tote) {
+      const items = s.filterCat === 'All' ? tote.items : tote.items.filter(i => i.cat === s.filterCat);
+      html += `<div class="panel">
+        <div class="panel-top">
+          <div class="panel-title">&#128230; ${escHtml(tote.name)}</div>
+          <div class="panel-actions">
+            <button class="btn sm" onclick="openEditTote(${tote.id})">Edit</button>
+            <button class="btn sm red-outline" onclick="deleteTote(${tote.id})">Delete tote</button>
+          </div>
+        </div>
+        ${tote.location ? `<div style="font-size:13px;color:var(--text-muted);margin-bottom:12px">&#128205; ${escHtml(tote.location)}</div>` : ''}
+        <div class="section-label">Items</div>`;
+
+      if (!items.length) {
+        html += `<div class="hint-text">No items${s.filterCat!=='All'?' in this category':''}. Add one below!</div>`;
+      } else {
+        html += `<div class="item-list">`;
+        items.forEach(i => {
+          html += `<div class="item-row">
+            <div style="flex:1">
+              <div class="item-name">${escHtml(i.name)}</div>
+              ${i.notes ? `<span class="item-notes">${escHtml(i.notes)}</span>` : ''}
+            </div>
+            ${catPill(i.cat)}
+            <span class="item-qty">×${i.qty}</span>
+            <button class="btn sm" onclick="openEditItem(${tote.id},${i.id})">Edit</button>
+            <button class="btn icon" title="Delete" onclick="deleteItem(${tote.id},${i.id})">&#10005;</button>
+          </div>`;
+        });
+        html += `</div>`;
+      }
+      html += `<button class="btn primary sm" onclick="openAddItem(${tote.id})" style="margin-top:8px">+ Add item</button>
+      </div>`;
+    }
+  }
+
+  app.innerHTML = html;
+  renderModal();
+}
+
+function renderModal() {
+  const existing = document.getElementById('modal-overlay');
+  if (existing) existing.remove();
+  const m = state.modal;
+  if (!m) return;
+
+  let fields = '', title = '', onSubmit = '';
+
+  if (m.type === 'addTote' || m.type === 'editTote') {
+    title = m.type === 'addTote' ? 'Add new tote' : 'Edit tote';
+    onSubmit = m.type === 'addTote' ? 'submitAddTote()' : `submitEditTote(${m.id})`;
+    fields = `<div class="form-group"><label>Tote name</label><input id="mName" type="text" value="${escHtml(m.name||'')}"></div>
+    <div class="form-group"><label>Storage location</label><input id="mLoc" type="text" value="${escHtml(m.location||'')}" placeholder="e.g. Garage shelf, Attic"></div>`;
+  }
+
+  if (m.type === 'addItem' || m.type === 'editItem') {
+    title = m.type === 'addItem' ? 'Add item' : 'Edit item';
+    onSubmit = m.type === 'addItem' ? `submitAddItem(${m.toteId})` : `submitEditItem(${m.toteId},${m.itemId})`;
+    fields = `<div class="form-group"><label>Item name</label><input id="mName" type="text" value="${escHtml(m.name||'')}"></div>
+    <div class="form-group"><label>Category</label><select id="mCat">${CATS.map(c=>`<option value="${c}" ${m.cat===c?'selected':''}>${c}</option>`).join('')}</select></div>
+    <div class="form-group"><label>Quantity</label><input id="mQty" type="number" min="1" value="${m.qty||1}"></div>
+    <div class="form-group"><label>Notes</label><textarea id="mNotes" placeholder="e.g. goes on the mantle">${escHtml(m.notes||'')}</textarea></div>`;
+  }
+
+  const div = document.createElement('div');
+  div.className = 'overlay';
+  div.id = 'modal-overlay';
+  div.innerHTML = `<div class="modal">
+    <h3>${title}</h3>
+    ${fields}
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="${onSubmit}">Save</button>
+    </div>
+  </div>`;
+  div.addEventListener('click', e => { if (e.target === div) closeModal(); });
+  document.body.appendChild(div);
+  setTimeout(() => div.querySelector('#mName')?.focus(), 50);
+
+  div.querySelector('.modal')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') { eval(onSubmit); }
+    if (e.key === 'Escape') closeModal();
+  });
+}
+
+function closeModal() { state.modal = null; renderModal(); }
+
+function updateSearch(v) { state.search = v; state.activeTote = null; render(); }
+function updateFilter(v) { state.filterCat = v; render(); }
+function selectTote(id) { state.activeTote = state.activeTote === id ? null : id; render(); }
+
+function openAddTote() { state.modal = {type:'addTote',name:'',location:''}; renderModal(); }
+function openEditTote(id) {
+  const t = state.totes.find(x => x.id === id);
+  state.modal = {type:'editTote',id,name:t.name,location:t.location||''};
+  renderModal();
+}
+function openAddItem(tid) { state.modal = {type:'addItem',toteId:tid,name:'',cat:'Lights',qty:1,notes:''}; renderModal(); }
+function openEditItem(tid,iid) {
+  const t = state.totes.find(x => x.id === tid);
+  const i = t.items.find(x => x.id === iid);
+  state.modal = {type:'editItem',toteId:tid,itemId:iid,name:i.name,cat:i.cat,qty:i.qty,notes:i.notes||''};
+  renderModal();
+}
+
+function submitAddTote() {
+  const name = document.getElementById('mName').value.trim();
+  const loc = document.getElementById('mLoc').value.trim();
+  if (!name) return;
+  state.totes.push({id:state.nextToteId++, name, location:loc, items:[]});
+  state.activeTote = state.totes[state.totes.length-1].id;
+  saveData(); closeModal(); showToast('Tote added'); render();
+}
+function submitEditTote(id) {
+  const name = document.getElementById('mName').value.trim();
+  const loc = document.getElementById('mLoc').value.trim();
+  if (!name) return;
+  const t = state.totes.find(x => x.id === id);
+  t.name = name; t.location = loc;
+  saveData(); closeModal(); showToast('Tote updated'); render();
+}
+function submitAddItem(tid) {
+  const name = document.getElementById('mName').value.trim();
+  if (!name) return;
+  const t = state.totes.find(x => x.id === tid);
+  t.items.push({id:state.nextItemId++, name, cat:document.getElementById('mCat').value, qty:parseInt(document.getElementById('mQty').value)||1, notes:document.getElementById('mNotes').value.trim()});
+  saveData(); closeModal(); showToast('Item added'); render();
+}
+function submitEditItem(tid,iid) {
+  const name = document.getElementById('mName').value.trim();
+  if (!name) return;
+  const t = state.totes.find(x => x.id === tid);
+  const i = t.items.find(x => x.id === iid);
+  i.name = name; i.cat = document.getElementById('mCat').value;
+  i.qty = parseInt(document.getElementById('mQty').value)||1;
+  i.notes = document.getElementById('mNotes').value.trim();
+  saveData(); closeModal(); showToast('Item updated'); render();
+}
+function deleteTote(id) {
+  if (!confirm('Delete this tote and all its items?')) return;
+  state.totes = state.totes.filter(t => t.id !== id);
+  state.activeTote = null;
+  saveData(); showToast('Tote deleted'); render();
+}
+function deleteItem(tid,iid) {
+  const t = state.totes.find(x => x.id === tid);
+  t.items = t.items.filter(i => i.id !== iid);
+  saveData(); showToast('Item removed'); render();
+}
+
+render();
+</script>
+</body>
+</html>
